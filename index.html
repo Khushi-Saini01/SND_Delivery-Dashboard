@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delivery Dashboard — SND Cart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #f8f4ff, #fdfdff);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: absolute;
+      top: -50px; left: -50px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #e0aaff40, transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+    }
+    body::after {
+      content: "";
+      position: absolute;
+      bottom: -80px; right: -80px;
+      width: 450px; height: 450px;
+      background: radial-gradient(circle, #c77dff30, transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+    }
+    main, nav, footer { position: relative; z-index: 10; }
+  </style>
+</head>
+<body class="text-gray-900">
+
+  <!-- Navbar -->
+  <nav class="sticky top-0 bg-white/90 backdrop-blur border-b border-gray-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-[#c77dff] flex items-center justify-center text-white font-bold shadow">SC</div>
+        <span class="font-extrabold text-xl text-[#6c1cbf]">SND Cart</span>
+      </a>
+      <span class="font-bold text-gray-700">Delivery Dashboard</span>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="max-w-3xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-extrabold text-[#6c1cbf] mb-6">Assigned Order</h1>
+    <div id="orderCard"></div>
+  </main>
+
+  <footer class="py-6 text-center text-gray-500 text-sm">
+    © 2025 SND Cart • Delivery Dashboard
+  </footer>
+
+  <script>
+    // Example single order (you can replace with localStorage order data)
+    let order = {
+      id: "ORD12345",
+      customer: "Piyush Sharma",
+      address: "#39, Scheme-4, Alwar, Rajasthan",
+      items: ["1 × Slim Fit Jeans (28, Blue)", "1 × Basic White Tee (S, White"],
+      status: 0
+    };
+
+    const steps = ["Order Placed", "Packed", "Shipped", "Out for Delivery", "Delivered ✅"];
+
+    function renderOrder() {
+      let stepsHTML = steps.map((s, i) => `
+        <button onclick="updateStatus(${i})" 
+          class="px-3 py-1 rounded-lg text-sm font-semibold border 
+            ${order.status === i ? 'bg-[#6c1cbf] text-white border-[#6c1cbf]' : 
+              i < order.status ? 'bg-green-100 text-green-700 border-green-300' : 
+              'bg-white text-gray-500 border-gray-200'}">
+          ${s}
+        </button>
+      `).join(" ");
+
+      document.getElementById("orderCard").innerHTML = `
+        <div class="bg-white shadow-lg rounded-2xl p-6 border border-gray-100">
+          <h2 class="text-xl font-bold text-[#6c1cbf] mb-2">${order.id}</h2>
+          <p class="text-gray-700"><strong>Customer:</strong> ${order.customer}</p>
+          <p class="text-gray-600"><strong>Address:</strong> ${order.address}</p>
+          <p class="text-gray-600 mb-4"><strong>Items:</strong> ${order.items.join(", ")}</p>
+          <div class="flex flex-wrap gap-2">${stepsHTML}</div>
+        </div>
+      `;
+    }
+
+    function updateStatus(stepIdx) {
+      order.status = stepIdx;
+      localStorage.setItem("singleDeliveryOrder", JSON.stringify(order));
+      renderOrder();
+    }
+
+    // Load saved progress if exists
+    const saved = JSON.parse(localStorage.getItem("singleDeliveryOrder") || "null");
+    if (saved) order = saved;
+
+    renderOrder();
+  </script>
+</body>
+</html>
